@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Machine Learning Lab Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#07050F;--bg2:#0D0A1A;--bg3:#120F20;--panel:#100D1C;
+  --border:#241A3C;--accent:#B060FF;--accent2:#FF3080;--accent3:#00E5FF;
+  --accent4:#FFD700;--text:#C8B8E8;--text-dim:#5A4880;--text-bright:#F0E8FF;
+  --mono:'Space Mono',monospace;--head:'Syne',sans-serif;--body:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden;}
+
+.header{background:linear-gradient(180deg,#030008 0%,var(--bg) 100%);border-bottom:1px solid var(--border);padding:0 2rem;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{font-family:var(--head);font-size:1.4rem;font-weight:800;color:var(--accent);letter-spacing:0.04em;text-transform:uppercase;display:flex;align-items:center;gap:0.6rem;}
+.logo-brain{width:30px;height:30px;border-radius:50%;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:1rem;animation:brain-pulse 2s ease-in-out infinite;}
+@keyframes brain-pulse{0%,100%{box-shadow:0 0 6px var(--accent);}50%{box-shadow:0 0 20px var(--accent),0 0 40px rgba(176,96,255,0.3);}}
+.badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:0.6rem;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:0.1em;font-family:var(--head);}
+
+.hero{position:relative;padding:3rem 2rem 2rem;text-align:center;overflow:hidden;}
+.hero-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.particle{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--accent);animation:float linear infinite;opacity:0;}
+@keyframes float{0%{transform:translateY(100%);opacity:0;}10%{opacity:0.6;}90%{opacity:0.3;}100%{transform:translateY(-100%);opacity:0;}}
+.hero-title{font-family:var(--head);font-size:clamp(2rem,5vw,3.8rem);font-weight:800;color:var(--text-bright);text-transform:uppercase;line-height:1.1;margin-bottom:0.75rem;}
+.hero-title span{color:var(--accent);}
+.hero-sub{font-family:var(--mono);font-size:0.78rem;color:var(--text-dim);letter-spacing:0.12em;margin-bottom:1.5rem;}
+.tag-row{display:flex;flex-wrap:wrap;gap:0.4rem;justify-content:center;}
+.tag{background:rgba(176,96,255,0.08);border:1px solid rgba(176,96,255,0.25);color:var(--accent);font-size:0.66rem;font-family:var(--mono);padding:3px 10px;border-radius:3px;letter-spacing:0.07em;}
+
+.main{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 200px);border-top:1px solid var(--border);}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:1.2rem 0;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;}
+.sidebar-label{font-family:var(--mono);font-size:0.58rem;color:var(--text-dim);letter-spacing:0.2em;text-transform:uppercase;padding:0.7rem 1.2rem 0.3rem;border-top:1px solid var(--border);}
+.sidebar-label:first-child{border-top:none;}
+.nav-item{display:flex;align-items:center;gap:0.5rem;padding:0.55rem 1.2rem;cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;font-size:0.8rem;font-weight:500;color:var(--text-dim);}
+.nav-item:hover{background:rgba(176,96,255,0.05);color:var(--text);}
+.nav-item.active{background:rgba(176,96,255,0.1);border-left-color:var(--accent);color:var(--accent);}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;opacity:0.7;}
+
+.workspace{background:var(--bg);padding:2rem;overflow-y:auto;}
+.module{display:none;animation:fadeIn 0.3s ease;}
+.module.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.module-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:1rem;}
+.module-title{font-family:var(--head);font-size:1.7rem;font-weight:800;color:var(--text-bright);text-transform:uppercase;letter-spacing:0.03em;}
+.module-desc{font-size:0.78rem;color:var(--text-dim);margin-top:0.25rem;font-family:var(--mono);}
+.chip-label{background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.25);color:var(--accent3);font-size:0.65rem;font-family:var(--mono);padding:3px 10px;border-radius:3px;letter-spacing:0.1em;white-space:nowrap;}
+
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:1.4rem;}
+.panel-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0.7rem 1.2rem;display:flex;align-items:center;gap:0.6rem;font-family:var(--head);font-size:0.85rem;font-weight:700;color:var(--accent);letter-spacing:0.07em;text-transform:uppercase;}
+.panel-body{padding:1.2rem;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr;}.main{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}}
+
+.code-block{background:#040010;border:1px solid var(--border);border-radius:5px;padding:1.1rem;font-family:var(--mono);font-size:0.72rem;line-height:1.85;overflow-x:auto;white-space:pre;color:var(--text);}
+.kw{color:var(--accent3);}.str{color:var(--accent4);}.cm{color:var(--text-dim);}.fn{color:var(--accent);}.num{color:var(--accent2);}.pp{color:#FF9060;}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1rem;margin-bottom:1.4rem;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:0.9rem;text-align:center;}
+.stat-val{font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--accent);}
+.stat-unit{font-size:0.62rem;color:var(--text-dim);}
+.stat-lbl{font-size:0.67rem;color:var(--text-dim);margin-top:2px;}
+
+.info-box{background:rgba(176,96,255,0.05);border:1px solid rgba(176,96,255,0.2);border-radius:5px;padding:0.7rem 1rem;font-size:0.78rem;color:var(--text-dim);font-family:var(--mono);line-height:1.6;margin-bottom:1rem;}
+.info-box strong{color:var(--accent);}
+
+.btn{font-family:var(--head);font-weight:700;font-size:0.76rem;letter-spacing:0.08em;text-transform:uppercase;padding:0.45rem 1.1rem;border:1px solid;border-radius:3px;cursor:pointer;transition:all 0.15s;background:transparent;}
+.btn-purple{border-color:var(--accent);color:var(--accent);}
+.btn-purple:hover,.btn-purple.active-btn{background:var(--accent);color:var(--bg);}
+.btn-pink{border-color:var(--accent2);color:var(--accent2);}
+.btn-pink:hover,.btn-pink.active-btn{background:var(--accent2);color:#fff;}
+.btn-cyan{border-color:var(--accent3);color:var(--accent3);}
+.btn-cyan:hover{background:var(--accent3);color:var(--bg);}
+.btn-gold{border-color:var(--accent4);color:var(--accent4);}
+.btn-gold:hover{background:var(--accent4);color:var(--bg);}
+.sim-controls{display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1rem;}
+
+.out-display{background:#040010;border:1px solid var(--border);border-radius:5px;padding:0.9rem 1.2rem;display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;}
+.out-item{text-align:center;}
+.out-label{font-family:var(--mono);font-size:0.6rem;color:var(--text-dim);letter-spacing:0.12em;margin-bottom:3px;}
+.out-val{font-family:var(--mono);font-size:1.7rem;font-weight:700;transition:all 0.2s;text-shadow:0 0 16px currentColor;}
+.out-val.hi{color:var(--accent);}
+.out-val.lo{color:var(--text-dim);text-shadow:none;}
+.out-val.good{color:#00E5A0;}
+.out-val.bad{color:var(--accent2);}
+
+.tab-row{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.1rem;overflow-x:auto;}
+.tab{font-family:var(--head);font-size:0.78rem;font-weight:700;padding:0.55rem 1.1rem;cursor:pointer;border-bottom:2px solid transparent;color:var(--text-dim);letter-spacing:0.07em;text-transform:uppercase;white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;background:var(--bg3);border-radius:3px;outline:none;border:1px solid var(--border);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);cursor:pointer;}
+input[type=number],input[type=text]{background:var(--bg3);border:1px solid var(--border);color:var(--accent);font-family:var(--mono);font-size:0.78rem;padding:5px 8px;border-radius:3px;}
+select{background:var(--bg3);border:1px solid var(--border);color:var(--accent);font-family:var(--mono);font-size:0.78rem;padding:5px 8px;border-radius:3px;outline:none;}
+
+.nn-canvas{width:100%;background:#040010;border:1px solid var(--border);border-radius:5px;display:block;}
+.chart-canvas{width:100%;height:200px;background:#040010;border:1px solid var(--border);border-radius:5px;display:block;}
+.km-canvas{width:100%;height:260px;background:#040010;border:1px solid var(--border);border-radius:5px;display:block;cursor:crosshair;}
+.db-canvas{width:100%;height:260px;background:#040010;border:1px solid var(--border);border-radius:5px;display:block;cursor:crosshair;}
+
+.linkedin-banner{background:linear-gradient(135deg,#07040F 0%,#100A20 100%);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:6px;padding:1.75rem;margin-top:2rem;text-align:center;}
+.linkedin-banner h3{font-family:var(--head);font-size:1.3rem;color:var(--text-bright);margin-bottom:0.5rem;}
+.linkedin-banner p{font-size:0.78rem;color:var(--text-dim);font-family:var(--mono);margin-bottom:1rem;line-height:1.7;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-brain">🧠</div>
+    Machine&nbsp;<span style="color:var(--text-dim)">Learning</span>&nbsp;Lab
+  </div>
+  <div style="display:flex;gap:0.75rem;align-items:center;">
+    <span class="badge">AI POWERED</span>
+    <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);" id="globalEpoch">EPOCH: 0</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-particles" id="particles"></div>
+  <h1 class="hero-title">Machine <span>Learning</span><br/>Research Laboratory</h1>
+  <p class="hero-sub">// NEURAL NETWORKS · BACKPROP · CNN · CLUSTERING · REGRESSION · VISUALIZATION</p>
+  <div class="tag-row">
+    <span class="tag">DEEP LEARNING</span><span class="tag">BACKPROPAGATION</span><span class="tag">CNN</span>
+    <span class="tag">K-MEANS</span><span class="tag">GRADIENT DESCENT</span><span class="tag">PYTHON/PYTORCH</span>
+    <span class="tag">SCIKIT-LEARN</span><span class="tag">NUMPY</span>
+  </div>
+</section>
+
+<div class="main">
+<nav class="sidebar">
+  <div class="sidebar-label">Fundamentals</div>
+  <div class="nav-item active" onclick="showMod('neuron')"><span class="nav-dot"></span>Perceptron & Neuron</div>
+  <div class="nav-item" onclick="showMod('backprop')"><span class="nav-dot"></span>Backpropagation XOR</div>
+  <div class="nav-item" onclick="showMod('activation')"><span class="nav-dot"></span>Activation Functions</div>
+  <div class="sidebar-label">Deep Learning</div>
+  <div class="nav-item" onclick="showMod('mlp')"><span class="nav-dot"></span>MLP Architecture</div>
+  <div class="nav-item" onclick="showMod('cnn')"><span class="nav-dot"></span>CNN & Convolution</div>
+  <div class="nav-item" onclick="showMod('training')"><span class="nav-dot"></span>Training & Loss Curves</div>
+  <div class="sidebar-label">ML Algorithms</div>
+  <div class="nav-item" onclick="showMod('decision')"><span class="nav-dot"></span>Decision Boundary</div>
+  <div class="nav-item" onclick="showMod('kmeans')"><span class="nav-dot"></span>K-Means Clustering</div>
+  <div class="nav-item" onclick="showMod('regression')"><span class="nav-dot"></span>Polynomial Regression</div>
+</nav>
+
+<main class="workspace">
+
+<!-- ===== NEURON ===== -->
+<div class="module active" id="ml-neuron">
+  <div class="module-header">
+    <div><div class="module-title">Perceptron & Artificial Neuron</div>
+    <div class="module-desc">// Weighted sum · Bias · Activation · Forward pass computation</div></div>
+    <span class="chip-label">FOUNDATIONAL</span>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">⚡ Interactive Neuron</div>
+      <div class="panel-body">
+        <div class="info-box"><strong>PERCEPTRON:</strong> z = Σ(wᵢxᵢ) + b, then a = f(z). Adjust inputs and weights — see activation change live.</div>
+        <div id="neuronInputs"></div>
+        <div style="margin:0.75rem 0;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);">BIAS (b)</span>
+            <span style="font-family:var(--mono);font-size:0.8rem;color:var(--accent4);font-weight:700;" id="biasVal">0.0</span>
+          </div>
+          <input type="range" min="-20" max="20" value="0" id="neuronBias" oninput="computeNeuron()"/>
+        </div>
+        <div style="margin-bottom:0.75rem;">
+          <div style="font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);margin-bottom:4px;">ACTIVATION FUNCTION</div>
+          <select id="neuronActFn" onchange="computeNeuron()">
+            <option value="sigmoid">Sigmoid σ(z)</option>
+            <option value="relu">ReLU max(0,z)</option>
+            <option value="tanh">Tanh</option>
+            <option value="step">Step (Perceptron)</option>
+          </select>
+        </div>
+        <div class="out-display">
+          <div class="out-item"><div class="out-label">z (NET INPUT)</div><div class="out-val hi" id="neuronZ">0.000</div></div>
+          <div class="out-item"><div class="out-label">a (OUTPUT)</div><div class="out-val good" id="neuronA">0.500</div></div>
+          <div class="out-item"><div class="out-label">CLASS</div><div class="out-val hi" id="neuronClass">—</div></div>
+        </div>
+        <canvas id="neuronCanvas" class="nn-canvas" height="160"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">📄 Neuron Python Code</div>
+      <div class="panel-body">
+<div class="code-block"><span class="cm"># ============================================
+# Artificial Neuron — NumPy Implementation
+# ============================================</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">class</span> <span class="fn">Neuron</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, n_inputs, activation=<span class="str">'sigmoid'</span>):
+        <span class="cm"># Xavier initialization</span>
+        self.W = np.random.<span class="fn">randn</span>(n_inputs) * \
+                 np.<span class="fn">sqrt</span>(<span class="num">2.0</span>/n_inputs)
+        self.b = <span class="num">0.0</span>
+        self.activation = activation
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x):
+        self.x = x
+        self.z = np.<span class="fn">dot</span>(self.W, x) + self.b
+        <span class="kw">if</span>   self.activation == <span class="str">'sigmoid'</span>:
+            self.a = <span class="num">1.0</span>/(1+np.<span class="fn">exp</span>(-self.z))
+        <span class="kw">elif</span> self.activation == <span class="str">'relu'</span>:
+            self.a = np.<span class="fn">maximum</span>(<span class="num">0</span>, self.z)
+        <span class="kw">elif</span> self.activation == <span class="str">'tanh'</span>:
+            self.a = np.<span class="fn">tanh</span>(self.z)
+        <span class="kw">return</span> self.a
+
+    <span class="kw">def</span> <span class="fn">backward</span>(self, dL_da, lr=<span class="num">0.01</span>):
+        <span class="cm"># Chain rule: dL/dz = dL/da * da/dz</span>
+        <span class="kw">if</span> self.activation == <span class="str">'sigmoid'</span>:
+            da_dz = self.a * (<span class="num">1</span> - self.a)
+        <span class="kw">elif</span> self.activation == <span class="str">'relu'</span>:
+            da_dz = (self.z > <span class="num">0</span>).<span class="fn">astype</span>(float)
+        dL_dz = dL_da * da_dz
+        self.W -= lr * dL_dz * self.x
+        self.b -= lr * dL_dz
+        <span class="kw">return</span> dL_dz * self.W
+
+<span class="cm"># Usage:
+# n = Neuron(3, 'relu')
+# out = n.forward(np.array([0.5,-0.2,0.8]))
+# n.backward(dL_da=0.1, lr=0.001)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BACKPROP ===== -->
+<div class="module" id="ml-backprop">
+  <div class="module-header">
+    <div><div class="module-title">Backpropagation — XOR Problem</div>
+    <div class="module-desc">// Chain rule · Gradient flow · Weight updates · Non-linear learning</div></div>
+    <span class="chip-label">BACKPROP</span>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">⚡ XOR Network Trainer</div>
+      <div class="panel-body">
+        <div class="info-box"><strong>XOR:</strong> Not linearly separable. A 2-layer MLP with backprop solves it perfectly. Watch loss drop to 0.</div>
+        <div style="display:flex;gap:1rem;margin-bottom:1rem;align-items:flex-end;flex-wrap:wrap;">
+          <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">LEARNING RATE</div>
+            <select id="xorLR"><option>0.001</option><option>0.01</option><option selected>0.1</option><option>0.5</option></select></div>
+          <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">HIDDEN UNITS</div>
+            <select id="xorHidden"><option>2</option><option selected>4</option><option>8</option></select></div>
+        </div>
+        <div class="sim-controls">
+          <button class="btn btn-purple" onclick="xorStep(1)">1 EPOCH</button>
+          <button class="btn btn-cyan" onclick="xorStep(100)">100 EPOCHS</button>
+          <button class="btn btn-pink" id="xorAutoBtn" onclick="xorAuto()">AUTO TRAIN</button>
+          <button class="btn btn-gold" onclick="xorReset()">RESET</button>
+        </div>
+        <div class="out-display">
+          <div class="out-item"><div class="out-label">EPOCH</div><div class="out-val hi" id="xorEpoch">0</div></div>
+          <div class="out-item"><div class="out-label">LOSS</div><div class="out-val bad" id="xorLoss">0.2500</div></div>
+          <div class="out-item"><div class="out-label">ACCURACY</div><div class="out-val lo" id="xorAcc">50%</div></div>
+        </div>
+        <canvas class="chart-canvas" id="xorChart" width="500" height="200"></canvas>
+        <div style="margin-top:0.75rem;">
+          <div style="font-family:var(--mono);font-size:0.7rem;color:var(--accent);margin-bottom:6px;">PREDICTIONS:</div>
+          <div id="xorPreds" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">📄 Backprop Python Code</div>
+      <div class="panel-body">
+<div class="code-block"><span class="cm"># 2-Layer MLP with Backpropagation</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">class</span> <span class="fn">MLP_XOR</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, hidden=<span class="num">4</span>):
+        self.W1=np.random.<span class="fn">randn</span>(<span class="num">2</span>,hidden)*<span class="num">0.5</span>
+        self.b1=np.<span class="fn">zeros</span>(hidden)
+        self.W2=np.random.<span class="fn">randn</span>(hidden,<span class="num">1</span>)*<span class="num">0.5</span>
+        self.b2=np.<span class="fn">zeros</span>(<span class="num">1</span>)
+
+    <span class="kw">def</span> <span class="fn">sigmoid</span>(self, z):
+        <span class="kw">return</span> <span class="num">1</span>/(<span class="num">1</span>+np.<span class="fn">exp</span>(-np.<span class="fn">clip</span>(z,-500,500)))
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, X):
+        self.a1 = self.<span class="fn">sigmoid</span>(X@self.W1+self.b1)
+        self.a2 = self.<span class="fn">sigmoid</span>(self.a1@self.W2+self.b2)
+        <span class="kw">return</span> self.a2
+
+    <span class="kw">def</span> <span class="fn">backward</span>(self, X, y, lr=<span class="num">0.1</span>):
+        m=X.shape[<span class="num">0</span>]
+        <span class="cm"># Output layer</span>
+        dz2=(self.a2-y)/m
+        self.W2-=lr*self.a1.T@dz2
+        self.b2-=lr*dz2.<span class="fn">sum</span>(axis=<span class="num">0</span>)
+        <span class="cm"># Hidden layer (chain rule)</span>
+        da1=dz2@self.W2.T
+        dz1=da1*self.a1*(<span class="num">1</span>-self.a1)
+        self.W1-=lr*X.T@dz1
+        self.b1-=lr*dz1.<span class="fn">sum</span>(axis=<span class="num">0</span>)
+
+    <span class="kw">def</span> <span class="fn">train</span>(self, X, y, epochs=<span class="num">2000</span>, lr=<span class="num">0.1</span>):
+        <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(epochs):
+            self.<span class="fn">forward</span>(X)
+            self.<span class="fn">backward</span>(X, y, lr)
+
+<span class="cm"># XOR Dataset
+# X=[[0,0],[0,1],[1,0],[1,1]]
+# y=[[0],  [1],  [1],  [0]]
+# Result: 100% accuracy after ~1000 epochs</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ACTIVATION ===== -->
+<div class="module" id="ml-activation">
+  <div class="module-header">
+    <div><div class="module-title">Activation Functions</div>
+    <div class="module-desc">// Sigmoid · ReLU · Tanh · Leaky ReLU · GELU — visual comparison</div></div>
+    <span class="chip-label">NONLINEARITY</span>
+  </div>
+  <div class="panel">
+    <div class="panel-header">📊 Activation Function Visualizer</div>
+    <div class="panel-body">
+      <div class="tab-row">
+        <div class="tab active" onclick="swTab(this,'act-sigmoid')">Sigmoid</div>
+        <div class="tab" onclick="swTab(this,'act-relu')">ReLU</div>
+        <div class="tab" onclick="swTab(this,'act-tanh')">Tanh</div>
+        <div class="tab" onclick="swTab(this,'act-leaky')">Leaky ReLU</div>
+        <div class="tab" onclick="swTab(this,'act-gelu')">GELU</div>
+      </div>
+      <div class="tab-content active" id="act-sigmoid">
+        <canvas id="actCanvas-sigmoid" class="chart-canvas" width="600" height="200"></canvas>
+        <div class="out-display"><div class="out-item"><div class="out-label">FORMULA</div><div style="font-family:var(--mono);font-size:0.95rem;color:var(--accent);">σ(z) = 1/(1+e⁻ᶻ)</div></div><div class="out-item"><div class="out-label">RANGE</div><div style="font-family:var(--mono);font-size:0.95rem;color:var(--accent3);">(0, 1)</div></div><div class="out-item"><div class="out-label">USE CASE</div><div style="font-family:var(--mono);font-size:0.75rem;color:var(--text-dim);">Binary output layer</div></div><div class="out-item"><div class="out-label">ISSUE</div><div style="font-family:var(--mono);font-size:0.75rem;color:var(--accent2);">Vanishing gradient</div></div></div>
+<div class="code-block"><span class="kw">def</span> <span class="fn">sigmoid</span>(z): <span class="kw">return</span> <span class="num">1</span>/(<span class="num">1</span>+np.<span class="fn">exp</span>(-z))
+<span class="kw">def</span> <span class="fn">sigmoid_grad</span>(a): <span class="kw">return</span> a*(<span class="num">1</span>-a)  <span class="cm"># max=0.25</span>
+<span class="cm"># PyTorch: nn.Sigmoid() or torch.sigmoid(z)
+# Saturation at z>>0 or z<<0 kills gradients</span></div>
+      </div>
+      <div class="tab-content" id="act-relu">
+        <canvas id="actCanvas-relu" class="chart-canvas" width="600" height="200"></canvas>
+        <div class="out-display"><div class="out-item"><div class="out-label">FORMULA</div><div style="font-family:var(--mono);font-size:0.95rem;color:var(--accent);">ReLU(z) = max(0,z)</div></div><div class="out-item"><div class="out-label">RANGE</div><div style="font-family:var(--mono);font-size:0.95rem;color:var(--accent3);">[0, ∞)</div></div><div class="out-item"><div class="out-label">USE CASE</div><div style="font-family:var(--mono);font-size:0.75rem;color:var(--text-dim);">Default hidden layers</div></div><div class="out-item"><div class="out-label">ISSUE</div><div style="font-family:var(--mono);font-size:0.75rem;color:var(--accent2);">Dying ReLU</div></div></div>
+<div class="code-block"><span class="kw">def</span> <span class="fn">relu</span>(z): <span class="kw">return</span> np.<span class="fn">maximum</span>(<span class="num">0</span>,z)
+<span class="kw">def</span> <span class="fn">relu_grad</span>(z): <span class="kw">return</span> (z><span class="num">0</span>).<span class="fn">astype</span>(float)
+<span class="cm"># PyTorch: nn.ReLU()  or F.relu(z)
+# Sparsity: ~50% neurons inactive → efficient</span></div>
+      </div>
+      <div class="tab-content" id="act-tanh">
+        <canvas id="actCanvas-tanh" class="chart-canvas" width="600" height="200"></canvas>
+        <div class="out-display"><div class="out-item"><div class="out-label">FORMULA</div><div style="font-family:var(--mono);font-size:0.85rem;color:var(--accent);">(eᶻ-e⁻ᶻ)/(eᶻ+e⁻ᶻ)</div></div><div class="out-item"><div class="out-label">RANGE</div><div style="font-family:var(--mono);font-size:0.95rem;color:var(--accent3);">(-1, 1)</div></div><div class="out-item"><div class="out-label">USE CASE</div><div style="font-family:var(--mono);font-size:0.75rem;color:var(--text-dim);">LSTM/RNN gates</div></div></div>
+<div class="code-block"><span class="kw">def</span> <span class="fn">tanh_grad</span>(a): <span class="kw">return</span> <span class="num">1</span>-a**<span class="num">2</span>
+<span class="cm"># Zero-centered: better gradient flow than sigmoid
+# Still vanishes at extremes — use with care</span></div>
+      </div>
+      <div class="tab-content" id="act-leaky">
+        <canvas id="actCanvas-leaky" class="chart-canvas" width="600" height="200"></canvas>
+        <div class="out-display"><div class="out-item"><div class="out-label">FORMULA</div><div style="font-family:var(--mono);font-size:0.9rem;color:var(--accent);">max(0.01z, z)</div></div><div class="out-item"><div class="out-label">FIXES</div><div style="font-family:var(--mono);font-size:0.75rem;color:var(--accent3);">Dying ReLU</div></div></div>
+<div class="code-block"><span class="kw">def</span> <span class="fn">leaky_relu</span>(z, alpha=<span class="num">0.01</span>):
+    <span class="kw">return</span> np.<span class="fn">where</span>(z><span class="num">0</span>, z, alpha*z)
+<span class="cm"># PyTorch: nn.LeakyReLU(negative_slope=0.01)</span></div>
+      </div>
+      <div class="tab-content" id="act-gelu">
+        <canvas id="actCanvas-gelu" class="chart-canvas" width="600" height="200"></canvas>
+        <div class="out-display"><div class="out-item"><div class="out-label">FORMULA</div><div style="font-family:var(--mono);font-size:0.82rem;color:var(--accent);">z · Φ(z) ≈ 0.5z(1+tanh(...))</div></div><div class="out-item"><div class="out-label">USE CASE</div><div style="font-family:var(--mono);font-size:0.75rem;color:var(--accent3);">BERT, GPT, Transformers</div></div></div>
+<div class="code-block"><span class="kw">def</span> <span class="fn">gelu</span>(z):
+    c = np.<span class="fn">sqrt</span>(<span class="num">2</span>/np.pi)
+    <span class="kw">return</span> <span class="num">0.5</span>*z*(<span class="num">1</span>+np.<span class="fn">tanh</span>(c*(z+<span class="num">0.044715</span>*z**<span class="num">3</span>)))
+<span class="cm"># Smooth, probabilistic gating
+# PyTorch: nn.GELU()  — default in modern LLMs</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MLP ===== -->
+<div class="module" id="ml-mlp">
+  <div class="module-header">
+    <div><div class="module-title">MLP Neural Network Architecture</div>
+    <div class="module-desc">// Fully connected layers · Forward pass · BatchNorm · Dropout</div></div>
+    <span class="chip-label">DEEP LEARNING</span>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">🔬 Network Visualizer</div>
+      <div class="panel-body">
+        <div class="info-box"><strong>ARCHITECTURE:</strong> Input(784) → Dense(256,ReLU) → BN → Dropout(0.3) → Dense(128,ReLU) → Dense(10,Softmax). MNIST digit classifier.</div>
+        <div style="display:flex;gap:1rem;margin-bottom:0.75rem;flex-wrap:wrap;align-items:center;">
+          <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">HIDDEN LAYERS</div>
+            <input type="number" min="1" max="5" value="3" id="mlpLayers" style="width:55px;" onchange="drawMLP()"/></div>
+          <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">NODES/LAYER</div>
+            <select id="mlpUnits" onchange="drawMLP()"><option>4</option><option selected>6</option><option>8</option></select></div>
+          <button class="btn btn-purple" onclick="pulseMLP()">▶ FORWARD PASS</button>
+        </div>
+        <canvas id="mlpCanvas" class="nn-canvas" height="280"></canvas>
+        <div class="stats-row" style="margin-top:1rem;">
+          <div class="stat-card"><div class="stat-val" id="mlpParams">—</div><div class="stat-unit">params</div><div class="stat-lbl">Total Parameters</div></div>
+          <div class="stat-card"><div class="stat-val">98.5%</div><div class="stat-unit"></div><div class="stat-lbl">MNIST Accuracy</div></div>
+          <div class="stat-card"><div class="stat-val">50</div><div class="stat-unit">epochs</div><div class="stat-lbl">To Converge</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">📄 PyTorch MLP Code</div>
+      <div class="panel-body">
+<div class="code-block"><span class="cm"># MLP Classifier — PyTorch Lightning</span>
+<span class="kw">import</span> torch, torch.nn <span class="kw">as</span> nn
+
+<span class="kw">class</span> <span class="fn">MLP</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self,in_dim=<span class="num">784</span>,
+                 hidden=[<span class="num">256</span>,<span class="num">128</span>],n_cls=<span class="num">10</span>):
+        <span class="fn">super</span>().<span class="fn">__init__</span>()
+        dims=[in_dim]+hidden
+        layers=[]
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(dims)-<span class="num">1</span>):
+            layers+=[nn.<span class="fn">Linear</span>(dims[i],dims[i+<span class="num">1</span>]),
+                     nn.<span class="fn">BatchNorm1d</span>(dims[i+<span class="num">1</span>]),
+                     nn.<span class="fn">ReLU</span>(),nn.<span class="fn">Dropout</span>(<span class="num">0.3</span>)]
+        layers.<span class="fn">append</span>(nn.<span class="fn">Linear</span>(dims[-<span class="num">1</span>],n_cls))
+        self.net=nn.<span class="fn">Sequential</span>(*layers)
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self,x):
+        <span class="kw">return</span> self.net(x.<span class="fn">view</span>(x.<span class="fn">size</span>(<span class="num">0</span>),-<span class="num">1</span>))
+
+model=<span class="fn">MLP</span>()
+opt=torch.optim.<span class="fn">Adam</span>(model.<span class="fn">parameters</span>(),lr=<span class="num">1e-3</span>)
+crit=nn.<span class="fn">CrossEntropyLoss</span>()
+
+<span class="kw">for</span> epoch <span class="kw">in</span> <span class="fn">range</span>(<span class="num">50</span>):
+    <span class="kw">for</span> X,y <span class="kw">in</span> train_loader:
+        opt.<span class="fn">zero_grad</span>()
+        loss=<span class="fn">crit</span>(<span class="fn">model</span>(X),y)
+        loss.<span class="fn">backward</span>()
+        opt.<span class="fn">step</span>()
+<span class="cm"># Scheduler: CosineAnnealingLR → better convergence
+# Weight init: Kaiming (He) for ReLU layers
+# Achieves 98.5% on MNIST val set</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CNN ===== -->
+<div class="module" id="ml-cnn">
+  <div class="module-header">
+    <div><div class="module-title">CNN — Convolutional Neural Network</div>
+    <div class="module-desc">// Filters · Feature maps · Max pooling · CIFAR-10 classifier</div></div>
+    <span class="chip-label">COMPUTER VISION</span>
+  </div>
+  <div class="panel">
+    <div class="panel-header">🔬 Convolution Filter Visualizer</div>
+    <div class="panel-body">
+      <div class="info-box"><strong>CONVOLUTION:</strong> Each filter slides across the input image. Dot product at each position produces a feature map detecting different patterns.</div>
+      <div class="sim-controls">
+        <button class="btn btn-purple" onclick="applyCNNFilter('edge')">EDGE DETECT</button>
+        <button class="btn btn-cyan" onclick="applyCNNFilter('blur')">BLUR</button>
+        <button class="btn btn-pink" onclick="applyCNNFilter('sharpen')">SHARPEN</button>
+        <button class="btn btn-gold" onclick="applyCNNFilter('emboss')">EMBOSS</button>
+        <button class="btn btn-purple" onclick="applyCNNFilter('random')">RANDOM</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:0.5rem;">INPUT PATCH (8×8)</div>
+          <div id="cnnInput" style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:200px;"></div>
+          <div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin:0.75rem 0 0.5rem;">3×3 FILTER KERNEL</div>
+          <div id="cnnKernel" style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:120px;"></div>
+          <div class="out-display" style="margin-top:0.75rem;">
+            <div class="out-item"><div class="out-label">FILTER</div><div class="out-val hi" id="cnnFilterName">—</div></div>
+            <div class="out-item"><div class="out-label">PARAMS</div><div class="out-val hi">9</div></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:0.5rem;">FEATURE MAP (6×6 after conv)</div>
+          <div id="cnnOutput" style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px;max-width:180px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header">📄 CNN PyTorch Code (CIFAR-10)</div>
+    <div class="panel-body">
+<div class="code-block"><span class="cm"># CNN for CIFAR-10 — Input: 3×32×32 → 10 classes</span>
+<span class="kw">class</span> <span class="fn">ConvNet</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <span class="fn">super</span>().<span class="fn">__init__</span>()
+        self.features=nn.<span class="fn">Sequential</span>(
+          nn.<span class="fn">Conv2d</span>(<span class="num">3</span>,<span class="num">32</span>,<span class="num">3</span>,padding=<span class="num">1</span>),  <span class="cm"># 32×32×32</span>
+          nn.<span class="fn">BatchNorm2d</span>(<span class="num">32</span>),nn.<span class="fn">ReLU</span>(),
+          nn.<span class="fn">Conv2d</span>(<span class="num">32</span>,<span class="num">64</span>,<span class="num">3</span>,padding=<span class="num">1</span>), <span class="cm"># 32×32×64</span>
+          nn.<span class="fn">ReLU</span>(),nn.<span class="fn">MaxPool2d</span>(<span class="num">2</span>),     <span class="cm"># 16×16×64</span>
+          nn.<span class="fn">Conv2d</span>(<span class="num">64</span>,<span class="num">128</span>,<span class="num">3</span>,padding=<span class="num">1</span>),<span class="cm"># 16×16×128</span>
+          nn.<span class="fn">BatchNorm2d</span>(<span class="num">128</span>),nn.<span class="fn">ReLU</span>(),
+          nn.<span class="fn">MaxPool2d</span>(<span class="num">2</span>)               <span class="cm"># 8×8×128</span>
+        )
+        self.clf=nn.<span class="fn">Sequential</span>(
+          nn.<span class="fn">Flatten</span>(),
+          nn.<span class="fn">Linear</span>(<span class="num">128</span>*<span class="num">8</span>*<span class="num">8</span>,<span class="num">512</span>),nn.<span class="fn">ReLU</span>(),
+          nn.<span class="fn">Dropout</span>(<span class="num">0.5</span>),nn.<span class="fn">Linear</span>(<span class="num">512</span>,<span class="num">10</span>)
+        )
+    <span class="kw">def</span> <span class="fn">forward</span>(self,x):
+        <span class="kw">return</span> self.clf(self.features(x))
+
+<span class="cm"># Params: ~5.3M | CIFAR-10 val acc: ~87%
+# Data augmentation: RandomHorizontalFlip,
+#   RandomCrop(32, padding=4), ColorJitter
+# Optimizer: AdamW lr=3e-4, wd=1e-4
+# Scheduler: CosineAnnealingLR(T_max=200)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TRAINING CURVES ===== -->
+<div class="module" id="ml-training">
+  <div class="module-header">
+    <div><div class="module-title">Training Dashboard & Loss Curves</div>
+    <div class="module-desc">// Loss/accuracy · Overfitting · Early stopping · Learning rate scheduling</div></div>
+    <span class="chip-label">OPTIMIZATION</span>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-val" id="trEpoch">0</div><div class="stat-unit">epoch</div><div class="stat-lbl">Current Epoch</div></div>
+    <div class="stat-card"><div class="stat-val" id="trLoss">1.000</div><div class="stat-unit"></div><div class="stat-lbl">Train Loss</div></div>
+    <div class="stat-card"><div class="stat-val" id="trValLoss">1.000</div><div class="stat-unit"></div><div class="stat-lbl">Val Loss</div></div>
+    <div class="stat-card"><div class="stat-val" id="trAcc">10%</div><div class="stat-unit"></div><div class="stat-lbl">Train Acc</div></div>
+    <div class="stat-card"><div class="stat-val" id="trValAcc">10%</div><div class="stat-unit"></div><div class="stat-lbl">Val Acc</div></div>
+    <div class="stat-card"><div class="stat-val" id="trDiag">—</div><div class="stat-unit"></div><div class="stat-lbl">Diagnosis</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header">📊 Live Training Dashboard</div>
+    <div class="panel-body">
+      <div style="display:flex;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center;">
+        <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">OPTIMIZER</div>
+          <select id="trOptimizer"><option>SGD</option><option selected>Adam</option><option>RMSProp</option><option>AdamW</option></select></div>
+        <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">SCENARIO</div>
+          <select id="trScenario" onchange="resetTraining()">
+            <option value="good">Good Fit</option>
+            <option value="overfit" selected>Overfitting</option>
+            <option value="underfit">Underfitting</option>
+          </select></div>
+      </div>
+      <div class="sim-controls">
+        <button class="btn btn-purple" onclick="trainStep(5)">+5 EPOCHS</button>
+        <button class="btn btn-cyan" id="trAutoBtn" onclick="trainAuto()">AUTO TRAIN</button>
+        <button class="btn btn-pink" onclick="resetTraining()">RESET</button>
+      </div>
+      <canvas id="trainingChart" width="700" height="220" style="width:100%;height:220px;background:#040010;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+      <div style="display:flex;gap:1.5rem;margin-top:0.5rem;font-family:var(--mono);font-size:0.7rem;">
+        <span style="color:var(--accent);">— Train Loss</span>
+        <span style="color:var(--accent2);">— Val Loss</span>
+        <span style="color:var(--accent3);">-- Train Acc</span>
+        <span style="color:var(--accent4);">-- Val Acc</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DECISION BOUNDARY ===== -->
+<div class="module" id="ml-decision">
+  <div class="module-header">
+    <div><div class="module-title">Decision Boundary Visualizer</div>
+    <div class="module-desc">// Click canvas to add points · KNN/RBF/Linear classifiers</div></div>
+    <span class="chip-label">CLASSIFICATION</span>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">🖊️ Interactive — Click to Add Points</div>
+      <div class="panel-body">
+        <div style="display:flex;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap;align-items:center;">
+          <span style="font-family:var(--mono);font-size:0.72rem;display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;"></span>Left=Class 0</span>
+          <span style="font-family:var(--mono);font-size:0.72rem;display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--accent2);display:inline-block;"></span>Right=Class 1</span>
+          <select id="dbClassifier"><option value="knn">K-NN (k=3)</option><option value="linear">Linear</option><option value="rbf">RBF Kernel</option></select>
+          <button class="btn btn-purple" onclick="runClassifier()">FIT</button>
+          <button class="btn btn-pink" onclick="dbClear()">CLEAR</button>
+        </div>
+        <canvas id="dbCanvas" class="db-canvas" width="380" height="260" onclick="dbAddPoint(event)"></canvas>
+        <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-dim);margin-top:5px;">Left-click=Class 0 · Right-click=Class 1 · Then click FIT</div>
+        <div class="out-display" style="margin-top:0.75rem;">
+          <div class="out-item"><div class="out-label">POINTS</div><div class="out-val hi" id="dbPoints">0</div></div>
+          <div class="out-item"><div class="out-label">CLASSIFIER</div><div class="out-val hi" id="dbClf">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">📄 Scikit-Learn Classification</div>
+      <div class="panel-body">
+<div class="code-block"><span class="cm"># SVM + KNN Decision Boundary — Scikit-learn</span>
+<span class="kw">from</span> sklearn.svm <span class="kw">import</span> SVC
+<span class="kw">from</span> sklearn.neighbors <span class="kw">import</span> KNeighborsClassifier
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.datasets <span class="kw">import</span> make_moons
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+X,y = <span class="fn">make_moons</span>(n_samples=<span class="num">200</span>,noise=<span class="num">0.2</span>)
+
+classifiers={
+  <span class="str">'SVM-RBF'</span>: <span class="fn">Pipeline</span>([
+      (<span class="str">'sc'</span>,<span class="fn">StandardScaler</span>()),
+      (<span class="str">'clf'</span>,<span class="fn">SVC</span>(kernel=<span class="str">'rbf'</span>,C=<span class="num">1.0</span>,gamma=<span class="str">'scale'</span>))
+  ]),
+  <span class="str">'KNN'</span>: <span class="fn">Pipeline</span>([
+      (<span class="str">'sc'</span>,<span class="fn">StandardScaler</span>()),
+      (<span class="str">'clf'</span>,<span class="fn">KNeighborsClassifier</span>(n_neighbors=<span class="num">3</span>))
+  ]),
+  <span class="str">'Linear'</span>: <span class="fn">Pipeline</span>([
+      (<span class="str">'sc'</span>,<span class="fn">StandardScaler</span>()),
+      (<span class="str">'clf'</span>,<span class="fn">SVC</span>(kernel=<span class="str">'linear'</span>,C=<span class="num">1.0</span>))
+  ]),
+}
+
+<span class="cm"># Plot decision boundary for each</span>
+xx,yy=np.<span class="fn">meshgrid</span>(
+    np.<span class="fn">linspace</span>(-<span class="num">2</span>,<span class="num">3</span>,<span class="num">200</span>),
+    np.<span class="fn">linspace</span>(-<span class="num">1.5</span>,<span class="num">2</span>,<span class="num">200</span>))
+<span class="kw">for</span> name,clf <span class="kw">in</span> classifiers.<span class="fn">items</span>():
+    clf.<span class="fn">fit</span>(X,y)
+    Z=clf.<span class="fn">predict</span>(np.<span class="fn">c_</span>[xx.<span class="fn">ravel</span>(),yy.<span class="fn">ravel</span>()])
+    Z=Z.<span class="fn">reshape</span>(xx.shape)
+    <span class="cm"># Accuracy on hold-out set ~96%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== K-MEANS ===== -->
+<div class="module" id="ml-kmeans">
+  <div class="module-header">
+    <div><div class="module-title">K-Means Clustering</div>
+    <div class="module-desc">// E-M algorithm · Centroid convergence · Inertia minimization</div></div>
+    <span class="chip-label">UNSUPERVISED</span>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">📍 K-Means Interactive Demo</div>
+      <div class="panel-body">
+        <div style="display:flex;gap:1rem;margin-bottom:0.75rem;flex-wrap:wrap;align-items:center;">
+          <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">K (clusters)</div>
+            <select id="kmK"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+          <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">N POINTS</div>
+            <input type="number" value="80" min="20" max="200" id="kmPoints" style="width:65px;"/></div>
+        </div>
+        <div class="sim-controls">
+          <button class="btn btn-purple" onclick="kmInit()">NEW DATA</button>
+          <button class="btn btn-cyan" onclick="kmStep()">▶ STEP</button>
+          <button class="btn btn-pink" id="kmAutoBtn" onclick="kmAuto()">AUTO</button>
+          <button class="btn btn-gold" onclick="kmReset()">RESET</button>
+        </div>
+        <canvas id="kmCanvas" class="km-canvas" width="400" height="260"></canvas>
+        <div class="out-display">
+          <div class="out-item"><div class="out-label">ITERATION</div><div class="out-val hi" id="kmIter">0</div></div>
+          <div class="out-item"><div class="out-label">INERTIA</div><div class="out-val hi" id="kmInertia">—</div></div>
+          <div class="out-item"><div class="out-label">STATUS</div><div class="out-val good" id="kmStatus">READY</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">📄 K-Means from Scratch</div>
+      <div class="panel-body">
+<div class="code-block"><span class="cm"># K-Means++ — NumPy Implementation</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">class</span> <span class="fn">KMeans</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self,k=<span class="num">3</span>,max_iter=<span class="num">300</span>,tol=<span class="num">1e-4</span>):
+        self.k=k;self.max_iter=max_iter;self.tol=tol
+
+    <span class="kw">def</span> <span class="fn">_kmeans_pp</span>(self,X):
+        <span class="cm"># Smart centroid init: spread them out</span>
+        idx=np.random.<span class="fn">randint</span>(<span class="fn">len</span>(X))
+        c=[X[idx]]
+        <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(self.k-<span class="num">1</span>):
+            D=np.<span class="fn">array</span>([<span class="fn">min</span>(np.<span class="fn">sum</span>((x-ci)**<span class="num">2</span>)
+                          <span class="kw">for</span> ci <span class="kw">in</span> c) <span class="kw">for</span> x <span class="kw">in</span> X])
+            p=D/D.<span class="fn">sum</span>()
+            c.<span class="fn">append</span>(X[np.random.<span class="fn">choice</span>(<span class="fn">len</span>(X),p=p)])
+        <span class="kw">return</span> np.<span class="fn">array</span>(c)
+
+    <span class="kw">def</span> <span class="fn">fit</span>(self,X):
+        self.C=self.<span class="fn">_kmeans_pp</span>(X)
+        <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(self.max_iter):
+            <span class="cm"># E-step: assign labels</span>
+            D=np.<span class="fn">array</span>([[np.<span class="fn">sum</span>((x-c)**<span class="num">2</span>)
+                          <span class="kw">for</span> c <span class="kw">in</span> self.C] <span class="kw">for</span> x <span class="kw">in</span> X])
+            L=np.<span class="fn">argmin</span>(D,axis=<span class="num">1</span>)
+            <span class="cm"># M-step: recompute centroids</span>
+            newC=np.<span class="fn">array</span>([
+                X[L==k].<span class="fn">mean</span>(<span class="num">0</span>) <span class="kw">if</span> (L==k).<span class="fn">any</span>()
+                <span class="kw">else</span> self.C[k]
+                <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(self.k)])
+            <span class="kw">if</span> np.<span class="fn">allclose</span>(self.C,newC,self.tol):
+                <span class="kw">break</span>  <span class="cm"># Converged!</span>
+            self.C=newC
+        self.labels_=L
+        self.inertia_=D[<span class="fn">range</span>(<span class="fn">len</span>(X)),L].<span class="fn">sum</span>()</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REGRESSION ===== -->
+<div class="module" id="ml-regression">
+  <div class="module-header">
+    <div><div class="module-title">Polynomial Regression</div>
+    <div class="module-desc">// Least squares · Gradient descent · R² · Bias-variance tradeoff</div></div>
+    <span class="chip-label">REGRESSION</span>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">📈 Regression Simulator</div>
+      <div class="panel-body">
+        <div style="display:flex;gap:1rem;margin-bottom:0.75rem;flex-wrap:wrap;align-items:center;">
+          <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">DEGREE</div>
+            <select id="regDegree" onchange="fitRegression()">
+              <option value="1" selected>Linear (d=1)</option>
+              <option value="2">Quadratic (d=2)</option>
+              <option value="4">Polynomial d=4</option>
+              <option value="8">Overfit d=8</option>
+            </select></div>
+          <div><div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);margin-bottom:4px;">NOISE</div>
+            <input type="range" min="0" max="50" value="15" id="regNoise" oninput="generateRegData()" style="width:80px;"/></div>
+          <button class="btn btn-purple" onclick="generateRegData()">NEW DATA</button>
+        </div>
+        <canvas id="regCanvas" width="400" height="280" style="width:100%;background:#040010;border:1px solid var(--border);border-radius:5px;display:block;"></canvas>
+        <div class="out-display" style="margin-top:0.75rem;">
+          <div class="out-item"><div class="out-label">R² SCORE</div><div class="out-val hi" id="regR2">—</div></div>
+          <div class="out-item"><div class="out-label">MSE</div><div class="out-val hi" id="regMSE">—</div></div>
+          <div class="out-item"><div class="out-label">STATUS</div><div class="out-val good" id="regStatus">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">📄 Regression Python Code</div>
+      <div class="panel-body">
+<div class="code-block"><span class="cm"># Polynomial Regression + Ridge — Scikit-learn</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> PolynomialFeatures
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> Ridge, LinearRegression
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> r2_score,mean_squared_error
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score
+
+<span class="cm"># Generate data: y = sin(x) + noise</span>
+X=np.<span class="fn">linspace</span>(<span class="num">0</span>,<span class="num">2</span>*np.pi,<span class="num">100</span>).<span class="fn">reshape</span>(-<span class="num">1</span>,<span class="num">1</span>)
+y=np.<span class="fn">sin</span>(X).<span class="fn">ravel</span>()+np.random.<span class="fn">normal</span>(<span class="num">0</span>,<span class="num">0.2</span>,<span class="num">100</span>)
+
+models={
+  <span class="str">'Linear'</span>:   <span class="fn">Pipeline</span>([(<span class="str">'pf'</span>,<span class="fn">PolynomialFeatures</span>(<span class="num">1</span>)),
+                           (<span class="str">'lr'</span>,<span class="fn">LinearRegression</span>())]),
+  <span class="str">'Poly-d4'</span>:  <span class="fn">Pipeline</span>([(<span class="str">'pf'</span>,<span class="fn">PolynomialFeatures</span>(<span class="num">4</span>)),
+                           (<span class="str">'r'</span>, <span class="fn">Ridge</span>(alpha=<span class="num">1.0</span>))]),
+  <span class="str">'Overfit-d8'</span>:<span class="fn">Pipeline</span>([(<span class="str">'pf'</span>,<span class="fn">PolynomialFeatures</span>(<span class="num">8</span>)),
+                           (<span class="str">'lr'</span>,<span class="fn">LinearRegression</span>())]),
+}
+<span class="kw">for</span> name,model <span class="kw">in</span> models.<span class="fn">items</span>():
+    scores=<span class="fn">cross_val_score</span>(model,X,y,cv=<span class="num">5</span>,
+                           scoring=<span class="str">'r2'</span>)
+    model.<span class="fn">fit</span>(X,y)
+    r2=<span class="fn">r2_score</span>(y,model.<span class="fn">predict</span>(X))
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"{name}: R²={r2:.3f}, CV={scores.mean():.3f}"</span>)
+<span class="cm"># Ridge regularization: loss = MSE + α‖θ‖²
+# Prevents overfitting for high-degree polynomials</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="linkedin-banner">
+  <h3>🎓 Ready to Share on LinkedIn!</h3>
+  <p>This ML Lab covers: Perceptron & Neuron math · Backpropagation (XOR) · Activation Functions (ReLU/GELU/Sigmoid/Tanh) · MLP architecture · CNN convolutions · Training/Loss curves · Decision boundaries · K-Means clustering · Polynomial regression. Full PyTorch/NumPy/Scikit-learn code.</p>
+  <div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;">
+    <span class="tag">#MachineLearning</span><span class="tag">#DeepLearning</span><span class="tag">#PyTorch</span>
+    <span class="tag">#NeuralNetworks</span><span class="tag">#CNN</span><span class="tag">#AI</span><span class="tag">#DataScience</span><span class="tag">#Python</span>
+  </div>
+</div>
+</main>
+</div>
+
+<script>
+// PARTICLES
+(function(){
+  const c=document.getElementById('particles');
+  if(!c)return;
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.style.left=Math.random()*100+'%';
+    p.style.animationDuration=(5+Math.random()*10)+'s';
+    p.style.animationDelay=(Math.random()*10)+'s';
+    c.appendChild(p);
+  }
+})();
+
+// ===== NAV =====
+function showMod(id){
+  document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('ml-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id==='activation') setTimeout(()=>['sigmoid','relu','tanh','leaky','gelu'].forEach(n=>drawActFn(n)),50);
+  if(id==='mlp') setTimeout(drawMLP,50);
+  if(id==='cnn') setTimeout(initCNN,50);
+  if(id==='kmeans') setTimeout(kmInit,50);
+  if(id==='regression') setTimeout(generateRegData,50);
+}
+
+function swTab(el,tid){
+  const pb=el.closest('.panel-body');
+  pb.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  pb.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(tid).classList.add('active');
+  setTimeout(()=>drawActFn(tid.replace('act-','')),30);
+}
+
+// ===== NEURON =====
+const nW=[0.5,-0.3,0.8,0.2], nX=[0.5,1.0,-0.5,0.8];
+function initNeuron(){
+  const c=document.getElementById('neuronInputs');if(!c)return;
+  const hdr=`<div style="display:grid;grid-template-columns:20px 1fr 1fr 80px;gap:0.5rem;margin-bottom:6px;font-family:var(--mono);font-size:0.6rem;color:var(--text-dim);">
+    <span></span><span>INPUT x</span><span>WEIGHT w</span><span>values</span></div>`;
+  c.innerHTML=hdr+nW.map((_,i)=>`
+    <div style="display:grid;grid-template-columns:20px 1fr 1fr 80px;gap:0.5rem;align-items:center;margin-bottom:8px;">
+      <span style="font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);">x${i}</span>
+      <input type="range" min="-20" max="20" value="${Math.round(nX[i]*10)}" oninput="nX[${i}]=this.value/10;computeNeuron()"/>
+      <input type="range" min="-20" max="20" value="${Math.round(nW[i]*10)}" oninput="nW[${i}]=this.value/10;computeNeuron()"/>
+      <span style="font-family:var(--mono);font-size:0.62rem;color:var(--accent);" id="nval${i}">x=${nX[i].toFixed(1)},w=${nW[i].toFixed(1)}</span>
+    </div>`).join('');
+  computeNeuron();
+}
+function sigm(z){return 1/(1+Math.exp(-Math.max(-500,Math.min(500,z))));}
+function computeNeuron(){
+  let z=0;
+  nW.forEach((w,i)=>{z+=w*nX[i];const el=document.getElementById('nval'+i);if(el)el.textContent=`x=${nX[i].toFixed(1)},w=${w.toFixed(1)}`;});
+  const b=parseInt(document.getElementById('neuronBias')?.value||0)/10;
+  z+=b;
+  document.getElementById('biasVal').textContent=b.toFixed(1);
+  const fn=document.getElementById('neuronActFn')?.value||'sigmoid';
+  const a=fn==='sigmoid'?sigm(z):fn==='relu'?Math.max(0,z):fn==='tanh'?Math.tanh(z):(z>0?1:0);
+  document.getElementById('neuronZ').textContent=z.toFixed(3);
+  document.getElementById('neuronA').textContent=a.toFixed(4);
+  document.getElementById('neuronClass').textContent=a>0.5?'CLASS 1':'CLASS 0';
+  document.getElementById('neuronA').className='out-val '+(a>0.5?'good':'bad');
+  drawNeuronViz(z,a);
+}
+function drawNeuronViz(z,a){
+  const c=document.getElementById('neuronCanvas');if(!c)return;
+  c.width=c.offsetWidth||500;
+  const ctx=c.getContext('2d'),W=c.width,H=160;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#040010';ctx.fillRect(0,0,W,H);
+  const cx=W/2,cy=H/2,r=35;
+  nW.forEach((w,i)=>{
+    const sy=18+i*(H/4.5),sx=70;
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(cx-r,cy);
+    ctx.strokeStyle=w>0?`rgba(176,96,255,${Math.min(0.8,Math.abs(w)/2)})`:`rgba(255,48,128,${Math.min(0.8,Math.abs(w)/2)})`;
+    ctx.lineWidth=Math.abs(w)*2+0.5;ctx.stroke();
+    ctx.fillStyle='#6A50A0';ctx.font='9px Space Mono';
+    ctx.fillText(`x${i}=${nX[i].toFixed(1)}`,4,sy+4);
+    ctx.fillText(`w=${w.toFixed(1)}`,74,(sy*0.4+cy*0.6));
+  });
+  ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);
+  ctx.fillStyle=`rgb(${30+Math.round(a*60)},${15},${30+Math.round(a*120)})`;
+  ctx.fill();ctx.strokeStyle='#B060FF';ctx.lineWidth=2;ctx.stroke();
+  if(a>0.5){ctx.shadowColor='#B060FF';ctx.shadowBlur=15;ctx.stroke();ctx.shadowBlur=0;}
+  ctx.fillStyle='#fff';ctx.font='bold 11px Space Mono';ctx.textAlign='center';
+  ctx.fillText(a.toFixed(3),cx,cy+4);ctx.textAlign='left';
+  ctx.beginPath();ctx.moveTo(cx+r,cy);ctx.lineTo(W-20,cy);
+  ctx.strokeStyle=`rgba(176,96,255,${a*0.9+0.1})`;ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#B060FF';ctx.font='10px Space Mono';ctx.textAlign='center';
+  ctx.fillText('a='+a.toFixed(3),W-42,cy-8);ctx.textAlign='left';
+}
+
+// ===== XOR BACKPROP =====
+let xorNet=null,xorEpoch=0,xorLossHist=[],xorAutoInt=null;
+const XOR_X=[[0,0],[0,1],[1,0],[1,1]],XOR_Y=[[0],[1],[1],[0]];
+function rn(r,c,s){return Array.from({length:r},()=>Array.from({length:c},()=>(Math.random()-0.5)*s));}
+function zeroV(n){return new Array(n).fill(0);}
+function mmul(A,B){return A.map(row=>B[0].map((_,j)=>row.reduce((s,v,k)=>s+v*B[k][j],0)));}
+function addB(M,b){return M.map(row=>row.map((v,j)=>v+b[j]));}
+function appSig(M){return M.map(row=>row.map(v=>sigm(v)));}
+function xorInit(){
+  const h=parseInt(document.getElementById('xorHidden')?.value||4);
+  xorNet={W1:rn(2,h,0.5),b1:zeroV(h),W2:rn(h,1,0.5),b2:zeroV(1),h};
+  xorEpoch=0;xorLossHist=[];
+  ['xorEpoch','xorLoss','xorAcc'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=id==='xorEpoch'?'0':id==='xorLoss'?'0.2500':'50%';}});
+  document.getElementById('xorPreds').innerHTML='';
+  drawXorChart();
+}
+function xorFwd(X){
+  const z1=addB(mmul(X,xorNet.W1),[...xorNet.b1]);
+  const a1=appSig(z1);
+  const z2=addB(mmul(a1,xorNet.W2),[...xorNet.b2]);
+  const a2=appSig(z2);
+  return{a1,a2};
+}
+function xorStep(n=1){
+  if(!xorNet)xorInit();
+  const lr=parseFloat(document.getElementById('xorLR')?.value||0.1);
+  for(let iter=0;iter<n;iter++){
+    const{a1,a2}=xorFwd(XOR_X);
+    let loss=0;
+    a2.forEach((r,i)=>{loss+=-(XOR_Y[i][0]*Math.log(r[0]+1e-8)+(1-XOR_Y[i][0])*Math.log(1-r[0]+1e-8));});
+    loss/=4;xorLossHist.push(loss);xorEpoch++;
+    // Backprop
+    const dz2=a2.map((r,i)=>[(r[0]-XOR_Y[i][0])/4]);
+    for(let i=0;i<xorNet.W2.length;i++)for(let j=0;j<xorNet.W2[0].length;j++){let g=0;a1.forEach((ar,k)=>{g+=ar[i]*dz2[k][j];});xorNet.W2[i][j]-=lr*g;}
+    xorNet.b2[0]-=lr*dz2.reduce((s,r)=>s+r[0],0);
+    const da1=dz2.map(r=>xorNet.W2.map(w=>w[0]*r[0]));
+    const dz1=da1.map((r,ri)=>r.map((v,ci)=>v*a1[ri][ci]*(1-a1[ri][ci])));
+    for(let i=0;i<xorNet.W1.length;i++)for(let j=0;j<xorNet.W1[0].length;j++){let g=0;XOR_X.forEach((x,k)=>{g+=x[i]*dz1[k][j];});xorNet.W1[i][j]-=lr*g;}
+    for(let j=0;j<xorNet.b1.length;j++)xorNet.b1[j]-=lr*dz1.reduce((s,r)=>s+r[j],0);
+  }
+  const{a2}=xorFwd(XOR_X);
+  const lastL=xorLossHist[xorLossHist.length-1];
+  let corr=0;a2.forEach((r,i)=>{if((r[0]>0.5?1:0)===XOR_Y[i][0])corr++;});
+  const acc=Math.round(corr/4*100);
+  document.getElementById('xorEpoch').textContent=xorEpoch;
+  document.getElementById('xorLoss').textContent=lastL.toFixed(4);
+  document.getElementById('xorLoss').className='out-val '+(lastL<0.05?'good':'bad');
+  document.getElementById('xorAcc').textContent=acc+'%';
+  document.getElementById('xorAcc').className='out-val '+(acc===100?'good':'lo');
+  document.getElementById('globalEpoch').textContent='EPOCH: '+xorEpoch;
+  drawXorChart();
+  if(n<=10||xorEpoch%100===0){
+    document.getElementById('xorPreds').innerHTML=XOR_X.map((x,i)=>{
+      const pred=a2[i][0],cls=pred>0.5?1:0,ok=cls===XOR_Y[i][0];
+      return `<div style="font-family:var(--mono);font-size:0.7rem;padding:3px 6px;background:var(--bg3);border:1px solid var(--border);border-radius:3px;color:${ok?'var(--accent)':'var(--accent2)'};">[${x}]→${pred.toFixed(3)}(${cls})${ok?'✓':'✗'}</div>`;
+    }).join('');
+  }
+}
+function xorAuto(){
+  if(xorAutoInt){clearInterval(xorAutoInt);xorAutoInt=null;document.getElementById('xorAutoBtn').classList.remove('active-btn');}
+  else{xorAutoInt=setInterval(()=>{xorStep(10);if(xorEpoch>=5000){clearInterval(xorAutoInt);xorAutoInt=null;document.getElementById('xorAutoBtn').classList.remove('active-btn');}},80);document.getElementById('xorAutoBtn').classList.add('active-btn');}
+}
+function xorReset(){if(xorAutoInt){clearInterval(xorAutoInt);xorAutoInt=null;document.getElementById('xorAutoBtn').classList.remove('active-btn');}xorInit();}
+function drawXorChart(){
+  const c=document.getElementById('xorChart');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#040010';ctx.fillRect(0,0,W,H);
+  if(xorLossHist.length<2)return;
+  const maxL=Math.max(0.01,...xorLossHist);
+  ctx.strokeStyle='#241A3C';ctx.lineWidth=0.5;
+  [0,0.5,1].forEach(v=>{const y=10+(1-v/maxL*maxL/maxL)*(H-20);const ly=10+(1-v)*(H-20);ctx.beginPath();ctx.moveTo(40,ly);ctx.lineTo(W,ly);ctx.stroke();ctx.fillStyle='#5A4880';ctx.font='9px Space Mono';ctx.fillText((v*maxL).toFixed(2),2,ly+3);});
+  const sw=(W-40)/Math.max(xorLossHist.length-1,1);
+  ctx.beginPath();
+  xorLossHist.forEach((v,i)=>{const x=40+i*sw,y=10+(1-v/maxL)*(H-20);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.strokeStyle='#B060FF';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#B060FF';ctx.font='9px Space Mono';ctx.fillText('Loss',W-35,15);
+  if(xorLossHist[xorLossHist.length-1]<0.01){ctx.fillStyle='#00E5A0';ctx.font='bold 11px Space Mono';ctx.textAlign='center';ctx.fillText('CONVERGED!',W/2,30);ctx.textAlign='left';}
+}
+
+// ===== ACTIVATION FUNCTIONS =====
+function drawActFn(name){
+  const c=document.getElementById('actCanvas-'+name);if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#040010';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#241A3C';ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  const fns={
+    sigmoid:z=>1/(1+Math.exp(-z)),
+    relu:z=>Math.max(0,z),
+    tanh:z=>Math.tanh(z),
+    leaky:z=>z>0?z:0.1*z,
+    gelu:z=>0.5*z*(1+Math.tanh(Math.sqrt(2/Math.PI)*(z+0.044715*z**3)))
+  };
+  const colors={sigmoid:'#B060FF',relu:'#00E5FF',tanh:'#FF3080',leaky:'#FFD700',gelu:'#00E5A0'};
+  const fn=fns[name]||(z=>z),col=colors[name]||'#B060FF';
+  ctx.beginPath();
+  for(let i=0;i<=W;i++){const z=(i-W/2)/30,y=H/2-fn(z)*60;i===0?ctx.moveTo(i,y):ctx.lineTo(i,y);}
+  ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();
+  // Derivative
+  ctx.beginPath();
+  const dfns={
+    sigmoid:z=>{const s=1/(1+Math.exp(-z));return s*(1-s);},
+    relu:z=>z>0?1:0,tanh:z=>1-Math.tanh(z)**2,
+    leaky:z=>z>0?1:0.1,
+    gelu:z=>{const t=Math.tanh(Math.sqrt(2/Math.PI)*(z+0.044715*z**3));return 0.5*(1+t)+0.5*z*(1-t**2)*Math.sqrt(2/Math.PI)*(1+3*0.044715*z**2);}
+  };
+  const dfn=dfns[name]||(()=>1);
+  for(let i=0;i<=W;i++){const z=(i-W/2)/30,y=H/2-dfn(z)*60;i===0?ctx.moveTo(i,y):ctx.lineTo(i,y);}
+  ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=col;ctx.font='10px Space Mono';ctx.fillText('f(z)',8,15);
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fillText("f'(z)",8,28);
+}
+
+// ===== MLP VISUALIZATION =====
+let mlpPulse=[],mlpPulseTimer=null;
+function drawMLP(){
+  const c=document.getElementById('mlpCanvas');if(!c)return;
+  c.width=c.offsetWidth||500;
+  const ctx=c.getContext('2d'),W=c.width,H=280;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#040010';ctx.fillRect(0,0,W,H);
+  const nH=parseInt(document.getElementById('mlpLayers')?.value||3);
+  const nU=parseInt(document.getElementById('mlpUnits')?.value||6);
+  const layers=[3,...new Array(nH).fill(nU),4];
+  const labels=['INPUT','HIDDEN×'+nH,'','OUTPUT'];
+  const nodeColors=['#00E5FF',...new Array(nH).fill('#B060FF'),'#FF3080'];
+  const lw=(W-60)/(layers.length-1);
+  let totalParams=0;
+  layers.forEach((n,li)=>{
+    const x=30+li*lw,laneH=(H-40)/Math.max(n,1);
+    if(li>0)totalParams+=layers[li-1]*n+n;
+    for(let ni=0;ni<n;ni++){
+      const y=20+ni*laneH+laneH/2;
+      if(li<layers.length-1){
+        const nx=30+(li+1)*lw,nlane=(H-40)/Math.max(layers[li+1],1);
+        for(let nni=0;nni<Math.min(layers[li+1],8);nni++){
+          const ny=20+nni*nlane+nlane/2;
+          const isPulsed=mlpPulse.some(p=>p.li===li&&p.ni===ni);
+          ctx.beginPath();ctx.moveTo(x+9,y);ctx.lineTo(nx-9,ny);
+          ctx.strokeStyle=isPulsed?'rgba(176,96,255,0.5)':'rgba(90,72,128,0.12)';
+          ctx.lineWidth=isPulsed?1.5:0.5;ctx.stroke();
+        }
+      }
+      const isPulsed=mlpPulse.some(p=>p.li===li&&p.ni===ni);
+      ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);
+      ctx.fillStyle=isPulsed?nodeColors[li]:li===0?'#001820':li===layers.length-1?'#200010':'#1A1030';
+      ctx.fill();ctx.strokeStyle=nodeColors[li];ctx.lineWidth=isPulsed?2:1;ctx.stroke();
+      if(isPulsed){ctx.shadowColor=nodeColors[li];ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;}
+    }
+    const lbl=li===0?'INPUT':li===layers.length-1?'OUTPUT':'H'+li;
+    ctx.fillStyle=nodeColors[li];ctx.font='8px Space Mono';ctx.textAlign='center';
+    ctx.fillText(lbl,x,H-8);ctx.fillText(n+'u',x,H-18);ctx.textAlign='left';
+  });
+  if(document.getElementById('mlpParams'))
+    document.getElementById('mlpParams').textContent=totalParams>1000?(totalParams/1000).toFixed(1)+'k':totalParams;
+}
+function pulseMLP(){
+  if(mlpPulseTimer)clearTimeout(mlpPulseTimer);
+  mlpPulse=[];let li=0;
+  const nH=parseInt(document.getElementById('mlpLayers')?.value||3);
+  const nU=parseInt(document.getElementById('mlpUnits')?.value||6);
+  const layers=[3,...new Array(nH).fill(nU),4];
+  function step(){
+    mlpPulse=[];
+    if(li<layers.length){for(let ni=0;ni<layers[li];ni++)mlpPulse.push({li,ni});drawMLP();li++;}
+    if(li<=layers.length)mlpPulseTimer=setTimeout(step,280);
+    else{mlpPulse=[];drawMLP();}
+  }
+  step();
+}
+
+// ===== CNN =====
+let cnnInputData=[];
+const filters={
+  edge:[[-1,-1,-1],[-1,8,-1],[-1,-1,-1]],
+  blur:[[1/9,1/9,1/9],[1/9,1/9,1/9],[1/9,1/9,1/9]],
+  sharpen:[[0,-1,0],[-1,5,-1],[0,-1,0]],
+  emboss:[[-2,-1,0],[-1,1,1],[0,1,2]]
+};
+function initCNN(){
+  cnnInputData=[];for(let i=0;i<64;i++)cnnInputData.push(Math.random());
+  renderGrid('cnnInput',8,cnnInputData,v=>`rgba(${Math.round(v*176)},${Math.round(v*60)},${Math.round(v*255)},0.85)`);
+  applyCNNFilter('edge');
+}
+function renderGrid(id,size,data,colorFn){
+  const el=document.getElementById(id);if(!el)return;
+  el.style.gridTemplateColumns=`repeat(${size},1fr)`;
+  el.innerHTML=data.map(v=>`<div style="background:${colorFn(v)};aspect-ratio:1;border-radius:2px;"></div>`).join('');
+}
+function applyCNNFilter(type){
+  let k=filters[type];
+  if(type==='random')k=Array.from({length:3},()=>Array.from({length:3},()=>(Math.random()*2-1)));
+  const kFlat=k.flat();
+  const maxK=Math.max(0.01,...kFlat.map(Math.abs));
+  renderGrid('cnnKernel',3,kFlat.map(v=>(v+maxK)/(2*maxK)),v=>{const r=Math.round(v*255),b=Math.round((1-v)*255);return`rgb(${Math.round(r*0.7)},${Math.round(r*0.2)},${b})`;});
+  const out=[];
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++){
+    let s=0;for(let ki=0;ki<3;ki++)for(let kj=0;kj<3;kj++)s+=cnnInputData[(i+ki)*8+(j+kj)]*(k[ki][kj]||0);
+    out.push(s);
+  }
+  const maxO=Math.max(0.01,...out.map(Math.abs));
+  renderGrid('cnnOutput',6,out.map(v=>(v+maxO)/(2*maxO)),v=>`rgba(0,${Math.round(v*229)},${Math.round(v*200)},0.9)`);
+  document.getElementById('cnnFilterName').textContent=type.toUpperCase();
+}
+
+// ===== TRAINING CURVES =====
+let trLH=[],trVLH=[],trAH=[],trVAH=[],trEp=0,trAutoInt=null;
+function resetTraining(){trLH=[];trVLH=[];trAH=[];trVAH=[];trEp=0;document.getElementById('trEpoch').textContent=0;document.getElementById('trDiag').textContent='—';drawTrainingChart();}
+function trainStep(n=5){
+  const sc=document.getElementById('trScenario')?.value||'overfit';
+  for(let i=0;i<n;i++){
+    trEp++;const t=trEp/200;
+    let tl,vl,ta,va;
+    if(sc==='good'){tl=Math.exp(-3*t)+0.08+(Math.random()-0.5)*0.02;vl=Math.exp(-2.8*t)+0.10+(Math.random()-0.5)*0.03;ta=1-Math.exp(-3*t)*0.9;va=1-Math.exp(-2.8*t)*0.92;}
+    else if(sc==='overfit'){tl=Math.exp(-4*t)+0.02+(Math.random()-0.5)*0.01;vl=Math.exp(-2*t)+0.18+t*0.35+(Math.random()-0.5)*0.04;ta=1-Math.exp(-4*t)*0.97;va=Math.min(0.83,1-Math.exp(-2*t)*0.9-t*0.25);}
+    else{tl=0.55+(Math.random()-0.5)*0.1;vl=0.58+(Math.random()-0.5)*0.12;ta=0.5+t*0.08;va=0.45+t*0.06;}
+    trLH.push(Math.max(0.01,tl));trVLH.push(Math.max(0.01,vl));trAH.push(Math.max(0,Math.min(1,ta)));trVAH.push(Math.max(0,Math.min(1,va)));
+  }
+  if(trLH.length>150){trLH=trLH.slice(-150);trVLH=trVLH.slice(-150);trAH=trAH.slice(-150);trVAH=trVAH.slice(-150);}
+  const li=trLH.length-1;
+  document.getElementById('trEpoch').textContent=trEp;
+  document.getElementById('trLoss').textContent=trLH[li].toFixed(3);
+  document.getElementById('trValLoss').textContent=trVLH[li].toFixed(3);
+  document.getElementById('trAcc').textContent=Math.round(trAH[li]*100)+'%';
+  document.getElementById('trValAcc').textContent=Math.round(trVAH[li]*100)+'%';
+  const diag=trVLH[li]>trLH[li]*1.5?'OVERFIT':trAH[li]<0.7?'UNDERFIT':'GOOD';
+  document.getElementById('trDiag').textContent=diag;
+  document.getElementById('trDiag').className='stat-val';
+  drawTrainingChart();
+}
+function trainAuto(){
+  if(trAutoInt){clearInterval(trAutoInt);trAutoInt=null;document.getElementById('trAutoBtn').classList.remove('active-btn');}
+  else{trAutoInt=setInterval(()=>{trainStep(3);if(trEp>=300){clearInterval(trAutoInt);trAutoInt=null;document.getElementById('trAutoBtn').classList.remove('active-btn');}},120);document.getElementById('trAutoBtn').classList.add('active-btn');}
+}
+function drawTrainingChart(){
+  const c=document.getElementById('trainingChart');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#040010';ctx.fillRect(0,0,W,H);
+  if(trLH.length<2)return;
+  const maxL=Math.max(2,...trLH,...trVLH);
+  ctx.strokeStyle='#241A3C';ctx.lineWidth=0.5;
+  [0,0.5,1].forEach(v=>{const y=H-20-v*(H-30);ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(W,y);ctx.stroke();ctx.fillStyle='#5A4880';ctx.font='9px Space Mono';ctx.fillText((v*maxL).toFixed(1),2,y+3);});
+  function drawLine(data,col,dashed,maxV){
+    if(data.length<2)return;
+    const sw=(W-40)/Math.max(data.length-1,1);
+    ctx.beginPath();
+    data.forEach((v,i)=>{const x=40+i*sw,y=H-20-(v/maxV)*(H-30);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.strokeStyle=col;ctx.lineWidth=1.8;
+    if(dashed)ctx.setLineDash([4,3]);else ctx.setLineDash([]);
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  drawLine(trLH,'#B060FF',false,maxL);
+  drawLine(trVLH,'#FF3080',false,maxL);
+  drawLine(trAH,'rgba(0,229,255,0.7)',true,1);
+  drawLine(trVAH,'rgba(255,215,0,0.7)',true,1);
+}
+
+// ===== DECISION BOUNDARY =====
+let dbPoints=[];
+function dbAddPoint(e){
+  const c=document.getElementById('dbCanvas');if(!c)return;
+  const rect=c.getBoundingClientRect();
+  dbPoints.push({x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height,cls:0});
+  document.getElementById('dbPoints').textContent=dbPoints.length;
+  drawDB();
+}
+document.addEventListener('contextmenu',e=>{if(e.target.id==='dbCanvas'){e.preventDefault();const c=e.target,rect=c.getBoundingClientRect();dbPoints.push({x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height,cls:1});document.getElementById('dbPoints').textContent=dbPoints.length;drawDB();}});
+function dbClear(){dbPoints=[];document.getElementById('dbPoints').textContent=0;document.getElementById('dbClf').textContent='—';drawDB();}
+function runClassifier(){
+  if(dbPoints.length<3)return;
+  const clf=document.getElementById('dbClassifier')?.value||'knn';
+  document.getElementById('dbClf').textContent=clf.toUpperCase();
+  drawDB(true,clf);
+}
+function knnPredict(pt,k=3){
+  const dists=dbPoints.map(p=>({d:(p.x-pt.x)**2+(p.y-pt.y)**2,cls:p.cls}));
+  dists.sort((a,b)=>a.d-b.d);const nn=dists.slice(0,k);
+  const v1=nn.filter(n=>n.cls===1).length;return v1/k;
+}
+function drawDB(withBoundary=false,clf='knn'){
+  const c=document.getElementById('dbCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#040010';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#241A3C';ctx.lineWidth=0.4;
+  for(let i=0;i<=8;i++){ctx.beginPath();ctx.moveTo(i*W/8,0);ctx.lineTo(i*W/8,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*H/8);ctx.lineTo(W,i*H/8);ctx.stroke();}
+  if(withBoundary&&dbPoints.length>=3){
+    const res=30;
+    for(let gi=0;gi<res;gi++)for(let gj=0;gj<res;gj++){
+      const gx=gj/res,gy=gi/res;
+      let prob=0;
+      if(clf==='knn'){prob=knnPredict({x:gx,y:gy},3);}
+      else if(clf==='rbf'){let s0=0,s1=0;dbPoints.forEach(p=>{const d=Math.sqrt((p.x-gx)**2+(p.y-gy)**2);const w=Math.exp(-d*d*10);if(p.cls===0)s0+=w;else s1+=w;});prob=s1/(s0+s1+1e-9);}
+      else{let s=0;dbPoints.forEach(p=>{s+=(p.cls===0?-1:1)*(0.5-(p.x-gx)*0.4-(p.y-gy)*0.4);});prob=sigm(s*3);}
+      ctx.fillStyle=prob>0.5?`rgba(255,48,128,${(prob-0.5)*0.5})`:`rgba(176,96,255,${(0.5-prob)*0.5})`;
+      ctx.fillRect(gj*W/res,gi*H/res,W/res+1,H/res+1);
+    }
+  }
+  dbPoints.forEach(p=>{
+    ctx.beginPath();ctx.arc(p.x*W,p.y*H,6,0,2*Math.PI);
+    ctx.fillStyle=p.cls===0?'#B060FF':'#FF3080';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();
+  });
+  if(!dbPoints.length){ctx.fillStyle='#3A2860';ctx.font='11px Space Mono';ctx.textAlign='center';ctx.fillText('Left-click = Class 0 (purple)',W/2,H/2-12);ctx.fillText('Right-click = Class 1 (pink)',W/2,H/2+8);ctx.textAlign='left';}
+}
+
+// ===== K-MEANS =====
+let kmData=[],kmCentroids=[],kmLabels=[],kmIter=0,kmConverged=false,kmAutoInt=null;
+const KM_COLORS=['#B060FF','#FF3080','#00E5FF','#FFD700','#00E5A0'];
+function kmInit(){
+  const k=parseInt(document.getElementById('kmK')?.value||3);
+  const n=parseInt(document.getElementById('kmPoints')?.value||80);
+  kmData=[];kmIter=0;kmConverged=false;
+  for(let ci=0;ci<k;ci++){const cx=0.15+ci*0.7/k+Math.random()*0.12,cy=0.2+Math.random()*0.6;
+    for(let i=0;i<Math.round(n/k);i++)kmData.push({x:cx+(Math.random()-0.5)*0.14,y:cy+(Math.random()-0.5)*0.14});}
+  kmCentroids=Array.from({length:k},()=>({x:Math.random()*0.8+0.1,y:Math.random()*0.8+0.1}));
+  kmLabels=new Array(kmData.length).fill(0);
+  document.getElementById('kmIter').textContent=0;
+  document.getElementById('kmStatus').textContent='INITIALIZED';
+  document.getElementById('kmStatus').className='out-val good';
+  document.getElementById('kmInertia').textContent='—';
+  drawKM();
+}
+function kmStep(){
+  if(kmConverged||!kmData.length)return;
+  const k=kmCentroids.length;
+  kmLabels=kmData.map(p=>{let best=0,minD=Infinity;kmCentroids.forEach((c,i)=>{const d=(p.x-c.x)**2+(p.y-c.y)**2;if(d<minD){minD=d;best=i;}});return best;});
+  const newC=kmCentroids.map((_,i)=>{const pts=kmData.filter((_,pi)=>kmLabels[pi]===i);if(!pts.length)return kmCentroids[i];return{x:pts.reduce((s,p)=>s+p.x,0)/pts.length,y:pts.reduce((s,p)=>s+p.y,0)/pts.length};});
+  const moved=newC.reduce((s,c,i)=>s+Math.hypot(c.x-kmCentroids[i].x,c.y-kmCentroids[i].y),0);
+  kmCentroids=newC;kmIter++;
+  const inertia=kmData.reduce((s,p,pi)=>{const c=kmCentroids[kmLabels[pi]];return s+(p.x-c.x)**2+(p.y-c.y)**2;},0);
+  document.getElementById('kmIter').textContent=kmIter;
+  document.getElementById('kmInertia').textContent=inertia.toFixed(4);
+  if(moved<0.0008){kmConverged=true;document.getElementById('kmStatus').textContent='CONVERGED';document.getElementById('kmStatus').className='out-val good';if(kmAutoInt){clearInterval(kmAutoInt);kmAutoInt=null;document.getElementById('kmAutoBtn').classList.remove('active-btn');}}
+  else document.getElementById('kmStatus').textContent='ITER '+kmIter;
+  drawKM();
+}
+function drawKM(){
+  const c=document.getElementById('kmCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#040010';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#241A3C';ctx.lineWidth=0.3;
+  for(let i=0;i<=5;i++){ctx.beginPath();ctx.moveTo(i*W/5,0);ctx.lineTo(i*W/5,H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*H/5);ctx.lineTo(W,i*H/5);ctx.stroke();}
+  kmData.forEach((p,i)=>{const col=KM_COLORS[kmLabels[i]];ctx.beginPath();ctx.arc(p.x*W,p.y*H,4,0,2*Math.PI);ctx.fillStyle=col+'60';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=0.8;ctx.stroke();});
+  kmCentroids.forEach((c2,i)=>{ctx.beginPath();ctx.arc(c2.x*W,c2.y*H,11,0,2*Math.PI);ctx.fillStyle=KM_COLORS[i];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#000';ctx.font='bold 9px Space Mono';ctx.textAlign='center';ctx.fillText('C'+i,c2.x*W,c2.y*H+3);ctx.textAlign='left';});
+}
+function kmAuto(){
+  if(kmAutoInt){clearInterval(kmAutoInt);kmAutoInt=null;document.getElementById('kmAutoBtn').classList.remove('active-btn');}
+  else{kmAutoInt=setInterval(kmStep,500);document.getElementById('kmAutoBtn').classList.add('active-btn');}
+}
+function kmReset(){
+  if(kmAutoInt){clearInterval(kmAutoInt);kmAutoInt=null;document.getElementById('kmAutoBtn').classList.remove('active-btn');}
+  kmData=[];kmCentroids=[];kmLabels=[];kmIter=0;kmConverged=false;
+  const c=document.getElementById('kmCanvas');if(c){const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#040010';ctx.fillRect(0,0,c.width,c.height);}
+}
+
+// ===== REGRESSION =====
+let regX=[],regY=[];
+function generateRegData(){
+  const noise=parseInt(document.getElementById('regNoise')?.value||15)/100;
+  regX=[];regY=[];
+  for(let i=0;i<40;i++){const x=i/39;regX.push(x);regY.push(0.3+x*0.5+Math.sin(x*Math.PI*2)*0.2+(Math.random()-0.5)*noise);}
+  fitRegression();
+}
+function fitRegression(){
+  const deg=parseInt(document.getElementById('regDegree')?.value||1);
+  if(!regX.length)return;
+  const Phi=regX.map(x=>Array.from({length:deg+1},(_,d)=>Math.pow(x,d)));
+  const PhiT=Phi[0].map((_,j)=>Phi.map(r=>r[j]));
+  const PTP=PhiT.map(row=>Phi[0].map((_,j)=>row.reduce((s,_,k)=>s+row[k]*Phi[k][j],0)));
+  const PTy=PhiT.map(row=>row.reduce((s,v,i)=>s+v*regY[i],0));
+  const lam=deg>4?0.05:0.001;
+  const A=PTP.map((row,i)=>row.map((v,j)=>v+(i===j?lam:0)));
+  const theta=gaussElim(A,PTy);
+  const pred=regX.map(x=>theta.reduce((s,w,d)=>s+w*Math.pow(x,d),0));
+  const mu=regY.reduce((a,b)=>a+b,0)/regY.length;
+  const ssTot=regY.reduce((s,y)=>s+(y-mu)**2,0);
+  const ssRes=regY.reduce((s,y,i)=>s+(y-pred[i])**2,0);
+  const r2=1-ssRes/ssTot,mse=ssRes/regY.length;
+  document.getElementById('regR2').textContent=r2.toFixed(4);
+  document.getElementById('regMSE').textContent=mse.toFixed(5);
+  const stat=deg>4&&r2>0.98?'OVERFIT':deg===1&&r2<0.6?'UNDERFIT':'GOOD FIT';
+  const el=document.getElementById('regStatus');el.textContent=stat;
+  el.className='out-val '+(stat==='GOOD FIT'?'good':stat==='OVERFIT'?'bad':'lo');
+  drawRegression(pred,theta,deg);
+}
+function gaussElim(A,b){
+  const n=A.length;const M=A.map((r,i)=>[...r,b[i]]);
+  for(let i=0;i<n;i++){
+    let maxR=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[maxR][i]))maxR=k;
+    [M[i],M[maxR]]=[M[maxR],M[i]];
+    if(Math.abs(M[i][i])<1e-12)continue;
+    for(let k=i+1;k<n;k++){const f=M[k][i]/M[i][i];for(let j=i;j<=n;j++)M[k][j]-=f*M[i][j];}
+  }
+  const x=new Array(n).fill(0);
+  for(let i=n-1;i>=0;i--){x[i]=M[i][n];for(let j=i+1;j<n;j++)x[i]-=M[i][j]*x[j];x[i]/=M[i][i]||1;}
+  return x;
+}
+function drawRegression(pred,theta,deg){
+  const c=document.getElementById('regCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#040010';ctx.fillRect(0,0,W,H);
+  const minY=Math.min(...regY,0)-0.1,maxY=Math.max(...regY,1)+0.1;
+  function px(x){return 30+x*(W-40);}
+  function py(y){return H-20-(y-minY)/(maxY-minY)*(H-35);}
+  ctx.strokeStyle='#241A3C';ctx.lineWidth=0.5;
+  [0,0.25,0.5,0.75,1].forEach(v=>{ctx.beginPath();const y=py(minY+v*(maxY-minY));ctx.moveTo(30,y);ctx.lineTo(W-10,y);ctx.stroke();ctx.fillStyle='#5A4880';ctx.font='8px Space Mono';ctx.fillText((minY+v*(maxY-minY)).toFixed(1),2,y+3);});
+  regX.forEach((x,i)=>{ctx.beginPath();ctx.arc(px(x),py(regY[i]),4,0,2*Math.PI);ctx.fillStyle='#B060FF80';ctx.fill();ctx.strokeStyle='#B060FF';ctx.lineWidth=1;ctx.stroke();});
+  const cols={1:'#00E5FF',2:'#00E5A0',4:'#FFD700',8:'#FF3080'};
+  const col=cols[deg]||'#B060FF';
+  ctx.beginPath();
+  const steps=200;
+  for(let i=0;i<=steps;i++){const x=i/steps,y=theta.reduce((s,w,d)=>s+w*Math.pow(x,d),0);i===0?ctx.moveTo(px(x),py(y)):ctx.lineTo(px(x),py(y));}
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=col;ctx.font='9px Space Mono';ctx.fillText('d='+deg+' fit',W-55,15);
+}
+
+// ===== INIT =====
+window.addEventListener('load',()=>{
+  initNeuron();
+  xorInit();
+  setTimeout(()=>drawActFn('sigmoid'),100);
+  setTimeout(drawMLP,100);
+  drawDB();
+  drawTrainingChart();
+});
+</script>
+</body>
+</html>
